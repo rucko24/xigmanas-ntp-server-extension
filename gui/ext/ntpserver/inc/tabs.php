@@ -63,6 +63,8 @@ function ntpserver_maintenance_tab(string $folder): string {
 		'confirm' => gettext('Uninstall NTP Server?'),
 		'removing' => gettext('NTP Server is being removed. In a few seconds the start page opens.')
 	];
+//	ntpd comes with XigmaNAS, it says "ntpd 4.2.8p18-a (1)"
+	$ntpd = preg_match('/^ntpd (\S+)/',(string)exec('/usr/sbin/ntpd --version 2>&1'),$match) ? $match[1] : '-';
 	ob_start();
 ?>
 <div data-ntpserver-tab="maintenance" hidden="hidden">
@@ -71,8 +73,10 @@ function ntpserver_maintenance_tab(string $folder): string {
 			<thead><?php html_titleline2(gettext('NTP Server'),2);?></thead>
 			<tbody>
 				<tr><td class="celltag"><?=$h(gettext('Version'));?></td><td class="celldata" id="ntpserver_version"><?=$h($texts['checking']);?></td></tr>
+				<tr><td class="celltag">ntpd</td><td class="celldata"><?=$h($ntpd === '-' ? '-' : sprintf(gettext('%s, part of XigmaNAS'),$ntpd));?></td></tr>
 				<tr><td class="celltag"><?=$h(gettext('Folder'));?></td><td class="celldata"><?=$h($folder);?></td></tr>
 				<tr><td class="celltag"><?=$h(gettext('Service Active'));?></td><td class="celldata"><?=$h($running ? gettext('Yes') : gettext('No'));?></td></tr>
+				<tr><td class="celltag"></td><td class="celldata"><button type="submit" class="formbtn" data-ntpserver-action="refresh"><?=$h(gettext('Refresh'));?></button></td></tr>
 				<?php html_separator();?>
 			</tbody>
 		</table>
@@ -99,7 +103,6 @@ function ntpserver_maintenance_tab(string $folder): string {
 		</table>
 		<div id="submit">
 			<button type="submit" class="formbtn" data-ntpserver-action="upgrade"><?=$h(gettext('Update'));?></button>
-			<button type="submit" class="formbtn" data-ntpserver-action="refresh"><?=$h(gettext('Refresh'));?></button>
 			<button type="submit" class="formbtn" data-ntpserver-action="uninstall"><?=$h(gettext('Uninstall'));?></button>
 		</div>
 </div>
