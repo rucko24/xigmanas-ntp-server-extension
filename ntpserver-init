@@ -112,14 +112,6 @@ newer() {
 }
 
 
-# The translations of a new version. "refresh" does it, so that it also happens when the version which
-# is being replaced did not know about them.
-copy_translations() {
-	[ -d "${UPGRADE}/new/locale-webterminal" ] || return 0
-	rm -rf "${DIR}/locale-webterminal"
-	cp -R "${UPGRADE}/new/locale-webterminal" "${DIR}/locale-webterminal"
-}
-
 step() {
 	echo "$1" >> "${UPGRADE}/log"
 }
