@@ -39,10 +39,19 @@ require_once __DIR__ . '/ext/ntpserver/inc/grid_properties.php';
 require_once __DIR__ . '/ext/ntpserver/inc/setting_properties.php';
 require_once __DIR__ . '/ext/ntpserver/inc/shared_toolbox.php';
 require_once __DIR__ . '/ext/ntpserver/inc/setting_toolbox.php';
+require_once __DIR__ . '/ext/ntpserver/inc/tabs.php';
 
 use ntpserver\setting_toolbox as toolbox;
 use ntpserver\shared_toolbox;
 
+$folder = dirname(realpath(__FILE__),2);
+if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['maintenance'])):
+	ntpserver_maintenance_post($folder);
+endif;
+if(is_ajax()):
+	$status['area_refresh'] = ntpserver_info_text($folder);
+	render_ajax($status);
+endif;
 //	starts, restarts or stops the server as the settings say
 $apply = fn() : int => mwexec('/bin/sh ' . escapeshellarg(dirname(realpath(__FILE__),2) . '/ntpserver-init') . ' apply');
 //	init indicators
@@ -227,16 +236,18 @@ $body = $document->getElementById('main');
 $pagecontent = $document->getElementById('pagecontent');
 //	create data area
 $content = $pagecontent->add_area_data();
+//	the settings are one tab, the others follow them
+$settings = $content->addDIV(['data-ntpserver-tab' => 'global']);
 //	display information, warnings and errors
-$content->
+$settings->
 	ins_input_errors($input_errors)->
 	ins_info_box($savemsg)->
 	ins_error_box($errormsg);
 if($pending_changes && !$input_errors_found):
-	$content->ins_config_has_changed_box();
+	$settings->ins_config_has_changed_box();
 endif;
 //	add content
-$tds = $content->add_table_data_settings();
+$tds = $settings->add_table_data_settings();
 $tds->ins_colgroup_data_settings();
 $thead = $tds->addTHEAD();
 $title = gettext('Network Time Protocol Server');
@@ -271,4 +282,52 @@ switch($page_mode):
 		$buttons->ins_button_cancel();
 		break;
 endswitch;
+//	the tab "Information"
+$information = $content->addDIV(['data-ntpserver-tab' => 'information','hidden' => 'hidden']);
+$information->
+	add_table_data_settings()->
+		push()->
+		ins_colgroup_data_settings()->
+		addTHEAD()->
+			c2_titleline(gettext('NTP Server Status'))->
+		pop()->
+		addTBODY()->
+			addTR()->
+				insTDwC('celltag',gettext('Information'))->
+				addTDwC('celldata')->
+					addElement('pre',['class' => 'cmdoutput'])->
+						addElement('span',['id' => 'area_refresh'],htmlspecialchars(ntpserver_info_text($folder),ENT_NOQUOTES));
+//	the tab "Maintenance" is written as text, it takes the place of this element
+$content->addDIV(['id' => 'ntpserver_maintenance']);
+$body->add_js_document_ready(<<<'EOJ'
+	var gui = new GUI;
+	gui.recall(5000,5000,'ntpserver_gui.php',null,function(data) {
+		$('#area_refresh').text(data.area_refresh);
+	});
+	var show = function(name) {
+		if($('div[data-ntpserver-tab="' + name + '"]').length === 0) {
+			name = 'global';
+		}
+		$('div[data-ntpserver-tab]').each(function() {
+			$(this).prop('hidden',$(this).attr('data-ntpserver-tab') !== name);
+		});
+//		the buttons below the page belong to the settings
+		$('#submit.outer-frame-trbl').toggle(name === 'global');
+		$('#tabnav a').each(function() {
+			var mine = $(this).attr('href') === '#' + name;
+			$(this).parent().toggleClass('tabact',mine).toggleClass('tabinact',!mine);
+		});
+	};
+	$('#tabnav a').on('click',function(event) {
+		event.preventDefault();
+//		XigmaNAS shows its spinner on a click in a tab bar, it waits for a new page
+		event.stopPropagation();
+		history.replaceState(null,'',$(this).attr('href'));
+		show($(this).attr('href').substring(1));
+	});
+	show(window.location.hash.substring(1));
+EOJ
+);
+ob_start();
 $document->render();
+echo preg_replace_callback('#<div id="ntpserver_maintenance">\s*</div>#',fn() => ntpserver_maintenance_tab($folder),ob_get_clean(),1);

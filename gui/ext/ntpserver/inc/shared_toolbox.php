@@ -74,18 +74,18 @@ class shared_toolbox {
 		$sphere->grid = &arr::make_branch($config,'ntpd');
 	}
 /**
- *	Add the tab navigation menu of this sphere
+ *	Add the tab navigation menu of this sphere, the script of the page changes between the tabs
  *	@param DOMDocument $document
  *	@return int
  */
-	public static function add_tabnav(DOMDocument $document,string $active = 'ntpserver_gui.php') {
+	public static function add_tabnav(DOMDocument $document) {
 		$retval = 0;
 		$document->
 			add_area_tabnav()->
 				add_tabnav_upper()->
-					ins_tabnav_record('ntpserver_gui.php',gettext('Global Settings'),gettext('Reload page'),$active === 'ntpserver_gui.php')->
-					ins_tabnav_record('ntpserver_info_gui.php',gettext('Information'),gettext('Reload page'),$active === 'ntpserver_info_gui.php')->
-					ins_tabnav_record('ntpserver_maintenance_gui.php',gettext('Maintenance'),gettext('Reload page'),$active === 'ntpserver_maintenance_gui.php');
+					ins_tabnav_record('#global',gettext('Global Settings'),gettext('Global Settings'),true)->
+					ins_tabnav_record('#information',gettext('Information'),gettext('Information'),false)->
+					ins_tabnav_record('#maintenance',gettext('Maintenance'),gettext('Maintenance'),false);
 		return $retval;
 	}
 }
