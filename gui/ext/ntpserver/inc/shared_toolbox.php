@@ -84,7 +84,8 @@ class shared_toolbox {
 			add_area_tabnav()->
 				add_tabnav_upper()->
 					ins_tabnav_record('ntpserver_gui.php',gettext('Global Settings'),gettext('Reload page'),$active === 'ntpserver_gui.php')->
-					ins_tabnav_record('ntpserver_info_gui.php',gettext('Information'),gettext('Reload page'),$active === 'ntpserver_info_gui.php');
+					ins_tabnav_record('ntpserver_info_gui.php',gettext('Information'),gettext('Reload page'),$active === 'ntpserver_info_gui.php')->
+					ins_tabnav_record('ntpserver_maintenance_gui.php',gettext('Maintenance'),gettext('Reload page'),$active === 'ntpserver_maintenance_gui.php');
 		return $retval;
 	}
 }

@@ -14,7 +14,13 @@ df /mnt/MYPOOL | grep -q ' /mnt/MYPOOL$' && mkdir -p /mnt/MYPOOL/extensions/ntps
 Then open **Extensions > NTP Server**, press **Enable**. The tab **Information** shows the time
 sources. After changing the time servers in System > General press **Restart**.
 
+## Update
+
+The tab **Maintenance** tells if there is a newer release and installs it with **Update**.
+
 ## Remove
+
+Use **Uninstall** in the tab **Maintenance**, or:
 
 ```sh
 sh /mnt/MYPOOL/extensions/ntpserver/ntpserver-init remove

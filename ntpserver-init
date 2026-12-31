@@ -3,12 +3,15 @@
 # NTP Server extension for XigmaNAS. Everything which has to survive a reboot stays in the
 # folder of this script, /usr/local is rebuilt by "boot" (embedded systems).
 #
-# ntpserver-init install | boot | apply | remove
+# ntpserver-init install | boot | apply | remove [--delete-folder] | upgrade | version
 
 DIR=$(cd "$(dirname "$(realpath "$0")")" && pwd)
 WWW=/usr/local/www
 # read by /etc/rc.d/ntpdate
 NTPDATE=/etc/rc.conf.d/ntpdate
+# where the newest version is, and where an update tells how far it is
+API="https://api.github.com/repos/rucko24/xigmanas-ntp-server-extension/releases/latest"
+UPGRADE=/var/run/ntpserver-ext-upgrade
 
 die() { echo "ntpserver-init: $*" >&2; exit 1; }
 
@@ -16,6 +19,7 @@ link_files() {
 	mkdir -p "${WWW}/ext"
 	ln -sfn "${DIR}/gui/ntpserver_gui.php" "${WWW}/ntpserver_gui.php"
 	ln -sfn "${DIR}/gui/ntpserver_info_gui.php" "${WWW}/ntpserver_info_gui.php"
+	ln -sfn "${DIR}/gui/ntpserver_maintenance_gui.php" "${WWW}/ntpserver_maintenance_gui.php"
 	ln -sfn "${DIR}/gui/ext/ntpserver" "${WWW}/ext/ntpserver"
 	# ntpd owns the NTP port and keeps the clock by itself: ntpdate has nothing to do while it runs
 	if [ ! -e "${NTPDATE}" ]; then
@@ -30,7 +34,7 @@ link_files() {
 }
 
 unlink_files() {
-	rm -f "${WWW}/ntpserver_gui.php" "${WWW}/ntpserver_info_gui.php" "${WWW}/ext/ntpserver"
+	rm -f "${WWW}/ntpserver_gui.php" "${WWW}/ntpserver_info_gui.php" "${WWW}/ntpserver_maintenance_gui.php" "${WWW}/ext/ntpserver"
 	if grep -q '^# NTP Server extension' "${NTPDATE}" 2>/dev/null; then
 		rm -f "${NTPDATE}"
 	fi
@@ -58,8 +62,153 @@ apply() {
 	fi
 }
 
+
+# The last published release: version, address of its package and size of it. The package attached to
+# the release can be resumed, its size is known. Without it GitHub makes one from the tag, size 0.
+latest_release() {
+	fetch -q -T 15 -o - "${API}" 2> /dev/null | php -r '
+		$release = json_decode(stream_get_contents(STDIN),true);
+		$version = ltrim((string)($release["tag_name"] ?? ""),"v");
+		if(!preg_match("/\A[0-9][0-9.]*\z/",$version)) exit(1);
+		foreach($release["assets"] ?? [] as $asset) {
+			if($asset["name"] === "ntpserver.tar.gz") {
+				exit($version . " " . $asset["browser_download_url"] . " " . (int)$asset["size"] . "\n");
+			}
+		}
+		echo $version," ",$release["tarball_url"]," 0\n";'
+}
+
+
+# download URL SIZE FILE: an interrupted download goes on where it stopped, also the next time.
+download() {
+	_try=0
+	while [ ${_try} -lt 5 ]; do
+		_try=$((_try + 1))
+		if [ "$2" -eq 0 ]; then
+			rm -f "$3"
+			fetch -q -T 30 -o "$3" "$1" && return 0
+		else
+			_have=$(stat -f %z "$3" 2> /dev/null || echo 0)
+			[ "${_have}" -ne "$2" ] || return 0
+			[ "${_have}" -lt "$2" ] || rm -f "$3"
+			if command -v curl > /dev/null 2>&1; then
+				curl -fsL -C - --connect-timeout 30 --speed-limit 1 --speed-time 60 -o "$3" "$1"
+			else
+				fetch -q -r -T 30 -o "$3" "$1"
+			fi
+		fi
+		sleep 2
+	done
+	[ "$2" -ne 0 ] && [ "$(stat -f %z "$3" 2> /dev/null)" = "$2" ]
+}
+
+
+# True if version $2 is newer than $1.
+newer() {
+	[ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n 1)" = "$2" ]
+}
+
+
+# The translations of a new version. "refresh" does it, so that it also happens when the version which
+# is being replaced did not know about them.
+copy_translations() {
+	[ -d "${UPGRADE}/new/locale-webterminal" ] || return 0
+	rm -rf "${DIR}/locale-webterminal"
+	cp -R "${UPGRADE}/new/locale-webterminal" "${DIR}/locale-webterminal"
+}
+
+step() {
+	echo "$1" >> "${UPGRADE}/log"
+}
+
+failed() {
+	step "$1"
+	echo error > "${UPGRADE}/state"
+	logger -t ntpserver "update failed: $1"
+	return 1
+}
+
+# The version in use and the newest published one, "-" if GitHub does not answer.
+version() {
+	_used=$(cat "${DIR}/version")
+	_offered=$(latest_release | cut -d ' ' -f 1)
+	if [ -z "${_offered}" ]; then
+		_offered="-"
+	elif ! newer "${_used}" "${_offered}"; then
+		_offered="${_used}"
+	fi
+	echo "${_used} ${_offered}"
+}
+
+# Replaces the files of the extension with those of the last release. The WebGUI follows it in ${UPGRADE}.
+upgrade() {
+	mkdir -p "${UPGRADE}" || return 1
+	: > "${UPGRADE}/log"
+	echo running > "${UPGRADE}/state"
+	[ ! -e "${DIR}/.git" ] || { failed "This folder is a git repository, update it with git."; return 1; }
+	_old=$(cat "${DIR}/version")
+	_release=$(latest_release)
+	[ -n "${_release}" ] || { failed "GitHub does not answer or has no release, try again later."; return 1; }
+	read -r _new _url _size <<- EOF
+		${_release}
+	EOF
+	# never go back to an older version
+	if ! newer "${_old}" "${_new}"; then
+		step "Version ${_old} is the newest one."
+		echo current > "${UPGRADE}/state"
+		return 0
+	fi
+	_package="${UPGRADE}/package-${_new}.tar.gz"
+	# the part of this version which is here is kept, other versions are not
+	find "${UPGRADE}" -name 'package*' ! -name "package-${_new}.tar.gz" -delete
+	rm -rf "${UPGRADE}/new"
+	mkdir "${UPGRADE}/new" || { failed "Cannot write in ${UPGRADE}."; return 1; }
+	step "Downloading..."
+	download "${_url}" "${_size}" "${_package}" || { failed "The download failed, try again: it goes on where it stopped."; return 1; }
+	tar -xzf "${_package}" -C "${UPGRADE}/new" --strip-components 1 || { rm -f "${_package}"; failed "The download is damaged, try again."; return 1; }
+	step "Checking..."
+	for _file in version ntpserver-init ntpserver-rc postinit.php gui/ntpserver_gui.php; do
+		[ -s "${UPGRADE}/new/${_file}" ] || { failed "The download has no ${_file}."; return 1; }
+	done
+	for _file in ntpserver-init ntpserver-rc; do
+		sh -n "${UPGRADE}/new/${_file}" || { failed "The new scripts have errors."; return 1; }
+	done
+	find "${UPGRADE}/new" -name '*.php' -o -name '*.inc' | while read -r _file; do
+		php -l "${_file}" > /dev/null 2>&1 || exit 1
+	done || { failed "The new pages have errors."; return 1; }
+	[ "$(cat "${UPGRADE}/new/version")" = "${_new}" ] || { failed "The download is not version ${_new}."; return 1; }
+	step "Installing ${_new}..."
+	rm -rf "${DIR}/gui"
+	cp -R "${UPGRADE}/new/gui" "${DIR}/gui" || { failed "Cannot copy the new files, run the install command of the README."; return 1; }
+	# a new file each time: this script is running
+	for _file in CHANGELOG LICENSE README.md version postinit.php ntpserver-rc ntpserver-init; do
+		cp -p "${UPGRADE}/new/${_file}" "${DIR}/${_file}.new" && mv "${DIR}/${_file}.new" "${DIR}/${_file}"
+	done
+	sh "${DIR}/ntpserver-init" refresh >> "${UPGRADE}/log" 2>&1 || { failed "The new version could not be set up."; return 1; }
+	rm -rf "${UPGRADE}/new" "${_package}"
+	step "Updated to ${_new}."
+	echo "done" > "${UPGRADE}/state"
+	logger -t ntpserver "updated from ${_old} to ${_new}"
+}
+
+# Deletes the folder of the extension, but only if it has nothing else in it.
+delete_folder() {
+	for _entry in "${DIR}"/* "${DIR}"/.[!.]*; do
+		[ -e "${_entry}" ] || continue
+		case "${_entry##*/}" in
+			.git|.github|.gitignore|.idea|*.iml|CHANGELOG|LICENSE|README.md|version|postinit.php|ntpserver-init|ntpserver-rc|gui) ;;
+			*)
+				echo "ntpserver-init: ${DIR} has other files (${_entry##*/}), it was not deleted" >&2
+				logger -t ntpserver "${DIR} has other files, it was not deleted"
+				return 1 ;;
+		esac
+	done
+	cd / && rm -rf "${DIR}"
+}
+
 settings() {
-	env NTP_ACTION="$1" NTP_DIR="${DIR}" php-cgi -q "${DIR}/postinit.php" || die "the settings could not be saved"
+	# a clean environment: with that of a web request php-cgi would run the page of the request
+	env -i PATH="${PATH}" NTP_ACTION="$1" NTP_DIR="${DIR}" php-cgi -q "${DIR}/postinit.php" || die "the settings could not be saved"
 }
 
 case "$1" in
@@ -78,11 +227,18 @@ case "$1" in
 		;;
 	boot) link_files; apply ;;
 	apply) apply ;;
+	# what a new version needs after its files have been copied
+	refresh) link_files; settings add; apply ;;
+	upgrade) upgrade ;;
+	version) version ;;
 	remove)
 		stop
 		settings remove
 		unlink_files
-		echo "Removed. The folder ${DIR} and the settings are kept."
+		echo "Removed. The settings are kept."
+		if [ "$2" = "--delete-folder" ]; then
+			delete_folder
+		fi
 		;;
-	*) die "usage: ntpserver-init install|boot|apply|remove" ;;
+	*) die "usage: ntpserver-init install|boot|apply|remove [--delete-folder]|upgrade|version" ;;
 esac
