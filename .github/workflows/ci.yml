@@ -36,3 +36,19 @@ jobs:
         run: |
           composer install --no-interaction --no-progress
           composer test
+  # ntpd really started with the settings, on the FreeBSD of the current XigmaNAS, in a virtual machine
+  freebsd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # configxml.subr of XigmaNAS
+      - uses: actions/checkout@v4
+        with:
+          repository: rucko24/xigmanas
+          path: xigmanas
+      - uses: vmactions/freebsd-vm@v1
+        with:
+          release: '15.2'
+          usesh: true
+          copyback: false
+          run: XIGMANAS_SRC="$PWD/xigmanas" sh tests/freebsd.sh
