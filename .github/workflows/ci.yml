@@ -1,0 +1,38 @@
+# Checks of every push and pull request, and of a tag before its release is drafted (release.yml).
+# GitHub runs them on Linux: what needs FreeBSD is still tried on a XigmaNAS.
+name: ci
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # the tests use classes of the WebGUI of XigmaNAS
+      - uses: actions/checkout@v4
+        with:
+          repository: rucko24/xigmanas
+          path: xigmanas
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Syntax of PHP and of the scripts
+        run: |
+          git ls-files '*.php' '*.inc' | while read -r file; do php -l "$file" > /dev/null; done
+          for file in ntpserver-init ntpserver-rc; do sh -n "$file"; done
+      - name: version has its line in CHANGELOG
+        run: |
+          grep -q "^$(cat version | sed 's/\./\\./g')\.\." CHANGELOG || { echo "::error::CHANGELOG has no line for $(cat version)"; exit 1; }
+      - name: Tests
+        working-directory: tests
+        env:
+          XIGMANAS_SRC: ${{ github.workspace }}/xigmanas
+        run: |
+          composer install --no-interaction --no-progress
+          composer test
