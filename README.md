@@ -1,4 +1,4 @@
-[![release](https://github.com/rucko24/xigmanas-ntp-server-extension/actions/workflows/release.yml/badge.svg)](https://github.com/rucko24/xigmanas-ntp-server-extension/actions/workflows/release.yml)
+[![release](https://img.shields.io/github/v/release/rucko24/xigmanas-ntp-server-extension)](https://github.com/rucko24/xigmanas-ntp-server-extension/releases/latest)
 
 ---
 
