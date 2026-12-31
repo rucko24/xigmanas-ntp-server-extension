@@ -65,4 +65,8 @@ function ntp_info(array $ntpd,bool $running = true,array $peers = []) : string {
 if(!function_exists('gettext')):
 	function gettext(string $text) : string { return $text; }
 endif;
+//	rc.inc of XigmaNAS: a variable of /etc/rc.conf
+if(!function_exists('rc_getenv_ex')):
+	function rc_getenv_ex(string $name,string $default) : string { return $GLOBALS['ntp_rc'][$name] ?? $default; }
+endif;
 require_once EXT . '/gui/ext/ntpserver/inc/status.php';

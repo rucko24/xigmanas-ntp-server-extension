@@ -13,6 +13,14 @@ it('has no upstream server while NTP is disabled in System > General',function()
 	expect(preg_grep('/^(pool|server) /',$config))->toBeEmpty();
 });
 
+it('prefers its own time servers, with or without NTP in System > General',function() use ($client) {
+	$own = ['//ntpd/timeservers' => 'de.pool.ntp.org 192.0.2.7'];
+	foreach([$own,$own + $client] as $config):
+		expect(array_values(preg_grep('/^(pool|server) /',ntpd_conf($config))))
+			->toBe(['pool de.pool.ntp.org iburst','server 192.0.2.7 iburst']);
+	endforeach;
+});
+
 it('lets every client ask for the time but not query or change the server',function() {
 	expect(ntpd_conf([]))->toContain('restrict default limited kod nomodify notrap nopeer noquery');
 });

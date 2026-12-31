@@ -56,7 +56,13 @@ function ntpserver_log_filter(array $lines,int $max = 200): array {
 	return array_slice($found,-$max);
 }
 
-function ntpserver_log_text(string $file = '/var/log/system.log'): string {
+//	the system log, System > Advanced > rc.conf may move the logs with clog_logdir
+function ntpserver_log_file(): string {
+	return rtrim(rc_getenv_ex('clog_logdir','/var/log'),'/') . '/system.log';
+}
+
+function ntpserver_log_text(?string $file = null): string {
+	$file ??= ntpserver_log_file();
 	$lines = [];
 //	the logs of XigmaNAS are circular, clog reads them in the order of their messages
 	exec('/usr/sbin/clog ' . escapeshellarg($file) . ' 2>/dev/null | /usr/bin/grep -a ntpd',$lines);

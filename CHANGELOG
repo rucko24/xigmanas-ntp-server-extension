@@ -1,3 +1,4 @@
+1.3.2.....Time servers of its own, the log is read where clog_logdir puts it, a Note with the link to GitHub, by rucko24.
 1.3.1.....The back to top button of the Log follows the web terminal only while it is docked, by rucko24.
 1.3.0.....Log tab with the messages of ntpd, a line which says if the server is synchronized, the log scrolls on its own with a button back to the top, tests, by rucko24.
 1.2.0.....The tabs change without loading the page again, by rucko24.

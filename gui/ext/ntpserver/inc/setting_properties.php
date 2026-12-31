@@ -77,6 +77,41 @@ class setting_properties extends grid_properties {
 			filter_use_default();
 		return $property;
 	}
+	public function init_timeservers(): myp\property_text {
+		$description = gettext('Servers or pools this server takes the time from, separated by a space. Leave empty to use those of System > General.');
+		$placeholder = gettext('pool.ntp.org time.cloudflare.com');
+		$property = parent::init_timeservers();
+		$property->
+			set_id('timeservers')->
+			set_description($description)->
+			set_placeholder($placeholder)->
+			set_defaultvalue('')->
+			set_size(60)->
+			set_maxlength(1024)->
+			set_filter(FILTER_CALLBACK)->
+			set_filter_flags(FILTER_REQUIRE_SCALAR)->
+			set_filter_options([self::class,'filter_servers'])->
+			set_message_error(sprintf('%s: %s',$property->get_title(),gettext('Enter host names or IP addresses, separated by a space.')));
+		return $property;
+	}
+/**
+ *	Checks a list of host names and IP addresses.
+ *	@param string $value
+ *	@return string|null The list in small letters with single spaces, null if an entry is invalid
+ */
+	public static function filter_servers(string $value): ?string {
+		$servers = preg_split('/\s+/',strtolower($value),-1,PREG_SPLIT_NO_EMPTY);
+		foreach($servers as $server):
+			if(filter_var($server,FILTER_VALIDATE_IP) !== false):
+				continue;
+			endif;
+//			only digits and dots is a wrong address, not a name
+			if(preg_match('/^[\d.]+$/',$server) || filter_var($server,FILTER_VALIDATE_DOMAIN,FILTER_FLAG_HOSTNAME) === false):
+				return null;
+			endif;
+		endforeach;
+		return implode(' ',$servers);
+	}
 /**
  *	Checks a list of IP addresses and networks.
  *	@param string $value

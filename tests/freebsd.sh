@@ -54,5 +54,12 @@ done
 # ntpd has read the file: it knows the server of it
 ntpq -pn 127.0.0.1 | grep -F 192.0.2.1 || fail "ntpd does not list the server of the configuration"
 sh "${ext}/ntpserver-rc" onestop || fail "ntpd does not stop"
+
+# the time servers of the extension replace those of System > General
+sed -i '' 's|<ntpd>|<ntpd><timeservers>192.0.2.9</timeservers>|' /conf/config.xml
+sh "${ext}/ntpserver-rc" onestart || fail "ntpd does not start with its own time servers"
+grep -qxF "server 192.0.2.9 iburst" ${conf} || fail "its own time server is not used"
+if grep -q "192.0.2.1 " ${conf}; then fail "the server of System > General is still used"; fi
+sh "${ext}/ntpserver-rc" onestop || fail "ntpd does not stop again"
 if sh "${ext}/ntpserver-rc" onestatus > /dev/null; then fail "ntpd is still running"; fi
 echo OK

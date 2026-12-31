@@ -64,6 +64,17 @@ class grid_properties extends myp\container {
 	final public function get_enable(): myp\property_enable {
 		return $this->x_enable ?? $this->init_enable();
 	}
+	protected $x_timeservers;
+	public function init_timeservers(): myp\property_text {
+		$property = $this->x_timeservers = new myp\property_text($this);
+		$property->
+			set_name('timeservers')->
+			set_title(gettext('Time Servers'));
+		return $property;
+	}
+	final public function get_timeservers(): myp\property_text {
+		return $this->x_timeservers ?? $this->init_timeservers();
+	}
 	protected $x_localclock;
 	public function init_localclock(): myp\property_bool {
 		$property = $this->x_localclock = new myp\property_bool($this);
