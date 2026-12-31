@@ -24,7 +24,7 @@ when the logs were moved.
 
 ## Languages
 
-The page is in English and Spanish, after the language of the WebGUI. The texts are in
+The page is in English, Spanish and French, after the language of the WebGUI. The texts are in
 `gui/ext/ntpserver/locale`: after changing a `.po` file run `python3 tests/compile.py`.
 
 ## Tests

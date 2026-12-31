@@ -11,17 +11,17 @@ $texts = function() : array {
 	return array_values(array_unique($found));
 };
 
-it('has every text in Spanish, with the same placeholders, also in the compiled file',function() use ($texts) {
-	$mo = file_get_contents(EXT . '/gui/ext/ntpserver/locale/es/LC_MESSAGES/ntpserver.mo');
+it('has every text in Spanish and French, with the same placeholders, also in the compiled file',function(string $language) use ($texts) {
+	$mo = file_get_contents(EXT . '/gui/ext/ntpserver/locale/' . $language . '/LC_MESSAGES/ntpserver.mo');
 	[,$count,$originals,$translations] = array_values(unpack('V4',substr($mo,4,16)));
 	$at = fn(int $table,int $i) : string => substr($mo,...array_reverse(array_values(unpack('V2',substr($mo,$table + 8 * $i,8)))));
-	$spanish = [];
+	$translated = [];
 	for($i = 0; $i < $count; $i++):
-		$spanish[$at($originals,$i)] = $at($translations,$i);
+		$translated[$at($originals,$i)] = $at($translations,$i);
 	endfor;
 	expect($texts())->not->toBeEmpty();
 	foreach($texts() as $text):
-		expect($spanish)->toHaveKey($text)
-			->and(substr_count($spanish[$text],'%s'))->toBe(substr_count($text,'%s'));
+		expect($translated)->toHaveKey($text)
+			->and(substr_count($translated[$text],'%s'))->toBe(substr_count($text,'%s'));
 	endforeach;
-});
+})->with(['es','fr']);
