@@ -34,12 +34,14 @@
 
 namespace ntpserver;
 
+require_once __DIR__ . '/translate.php';
+
 use common\properties as myp;
 
 class setting_properties extends grid_properties {
 	public function init_allow(): myp\property_text {
-		$description = gettext('IP addresses or networks in CIDR notation which may ask this server for the time, separated by a space. Leave empty to answer every client.');
-		$placeholder = gettext('192.168.1.0/24 fd00::/64');
+		$description = ntpserver_t('IP addresses or networks in CIDR notation which may ask this server for the time, separated by a space. Leave empty to answer every client.');
+		$placeholder = '192.168.1.0/24 fd00::/64';
 		$property = parent::init_allow();
 		$property->
 			set_id('allow')->
@@ -51,11 +53,11 @@ class setting_properties extends grid_properties {
 			set_filter(FILTER_CALLBACK)->
 			set_filter_flags(FILTER_REQUIRE_SCALAR)->
 			set_filter_options([self::class,'filter_networks'])->
-			set_message_error(sprintf('%s: %s',$property->get_title(),gettext('Enter IP addresses or networks in CIDR notation, separated by a space.')));
+			set_message_error(sprintf('%s: %s',$property->get_title(),ntpserver_t('Enter IP addresses or networks in CIDR notation, separated by a space.')));
 		return $property;
 	}
 	public function init_auxparam(): myp\property_auxparam {
-		$description = gettext('These parameters are appended to /var/etc/ntp.conf.');
+		$description = ntpserver_t('These parameters are appended to /var/etc/ntp.conf.');
 		$property = parent::init_auxparam();
 		$property->set_description($description);
 		return $property;
@@ -66,8 +68,8 @@ class setting_properties extends grid_properties {
 		return $property;
 	}
 	public function init_localclock(): myp\property_bool {
-		$caption = gettext('Serve the system clock when no time server can be reached.');
-		$description = gettext('Useful for networks without Internet access. The clients get the time of this host, right or wrong.');
+		$caption = ntpserver_t('Serve the system clock when no time server can be reached.');
+		$description = ntpserver_t('Useful for networks without Internet access. The clients get the time of this host, right or wrong.');
 		$property = parent::init_localclock();
 		$property->
 			set_id('localclock')->
@@ -78,9 +80,9 @@ class setting_properties extends grid_properties {
 		return $property;
 	}
 	public function init_timeservers(): myp\property_text {
-		$description = gettext('Servers or pools this server takes the time from, separated by a space. Leave empty to use those of System > General.') . ' ' .
-			gettext('Examples:') . ' pool.ntp.org, europe.pool.ntp.org, time.cloudflare.com.';
-		$placeholder = gettext('pool.ntp.org time.cloudflare.com');
+		$description = ntpserver_t('Servers or pools this server takes the time from, separated by a space. Leave empty to use those of System > General.') . ' ' .
+			ntpserver_t('Examples:') . ' pool.ntp.org, europe.pool.ntp.org, time.cloudflare.com.';
+		$placeholder = 'pool.ntp.org time.cloudflare.com';
 		$property = parent::init_timeservers();
 		$property->
 			set_id('timeservers')->
@@ -92,7 +94,7 @@ class setting_properties extends grid_properties {
 			set_filter(FILTER_CALLBACK)->
 			set_filter_flags(FILTER_REQUIRE_SCALAR)->
 			set_filter_options([self::class,'filter_servers'])->
-			set_message_error(sprintf('%s: %s',$property->get_title(),gettext('Enter host names or IP addresses, separated by a space.')));
+			set_message_error(sprintf('%s: %s',$property->get_title(),ntpserver_t('Enter host names or IP addresses, separated by a space.')));
 		return $property;
 	}
 /**

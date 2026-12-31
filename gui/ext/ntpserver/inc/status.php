@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/translate.php';
 //	what the tabs "Information" and "Log" show
 
 //	the sources of the time as ntpq prints them, or why there are none
@@ -6,15 +7,15 @@ function ntpserver_info_text(string $folder): string {
 	global $config;
 
 	if(empty($config['ntpd']['enable'])):
-		return gettext('NTP server is disabled.');
+		return ntpserver_t('NTP server is disabled.');
 	endif;
 	if(mwexec('/bin/sh ' . escapeshellarg($folder . '/ntpserver-rc') . ' onestatus') !== 0):
-		return gettext('NTP server is enabled but it is not running.');
+		return ntpserver_t('NTP server is enabled but it is not running.');
 	endif;
 //	peers of the daemon, the one marked with * sets the clock
 	$output = [];
 	exec('/usr/bin/ntpq -p 2>&1',$output);
-	$updated = sprintf('%s: %s',gettext('Updated'),date('H:i:s'));
+	$updated = sprintf('%s: %s',ntpserver_t('Updated'),date('H:i:s'));
 	return $updated . "\n\n" . implode("\n",$output);
 }
 
@@ -34,13 +35,13 @@ function ntpserver_summary(string $information,bool $localclock = false): array 
 			continue;
 		endif;
 		return [
-			'text' => sprintf(gettext('Synchronized with %s (stratum %s), offset %s ms'),$column[0],$column[2],$column[count($column) - 2]),
+			'text' => sprintf(ntpserver_t('Synchronized with %s (stratum %s), offset %s ms'),$column[0],$column[2],$column[count($column) - 2]),
 			'ok' => true
 		];
 	endforeach;
-	$text = gettext('Not synchronized with any time server yet. After a start it takes a few minutes.');
+	$text = ntpserver_t('Not synchronized with any time server yet. After a start it takes a few minutes.');
 	if($localclock):
-		$text .= ' ' . gettext('Meanwhile the clients get the time of this host.');
+		$text .= ' ' . ntpserver_t('Meanwhile the clients get the time of this host.');
 	endif;
 	return ['text' => $text,'ok' => false];
 }
@@ -67,5 +68,5 @@ function ntpserver_log_text(?string $file = null): string {
 //	the logs of XigmaNAS are circular, clog reads them in the order of their messages
 	exec('/usr/sbin/clog ' . escapeshellarg($file) . ' 2>/dev/null | /usr/bin/grep -a ntpd',$lines);
 	$found = ntpserver_log_filter($lines);
-	return $found === [] ? gettext('The system log has no message of ntpd.') : implode("\n",$found);
+	return $found === [] ? ntpserver_t('The system log has no message of ntpd.') : implode("\n",$found);
 }

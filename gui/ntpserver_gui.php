@@ -207,7 +207,7 @@ switch($page_action):
 			endif;
 		endforeach;
 		if($sphere->row['enable'] && (trim((string)$sphere->row['timeservers']) === '') && ($general === '') && !$sphere->row['localclock']):
-			$input_errors[] = gtext('Enter a time server or serve the system clock, otherwise there is no time to serve.');
+			$input_errors[] = ntpserver_t('Enter a time server or serve the system clock, otherwise there is no time to serve.');
 		endif;
 		if(empty($input_errors)):
 			foreach($cops as $cops_element):
@@ -232,7 +232,7 @@ endswitch;
 [$page_mode,$is_readonly] = calc_skipviewmode($page_mode);
 $is_enabled = $sphere->row[$cop->get_enable()->get_name()];
 $is_running = (mwexec('/bin/sh ' . escapeshellarg(dirname(realpath(__FILE__),2) . '/ntpserver-rc') . ' onestatus') === 0);
-$is_running_message = $is_running ? gettext('Yes') : gettext('No');
+$is_running_message = $is_running ? ntpserver_t('Yes') : ntpserver_t('No');
 $input_errors_found = count($input_errors) > 0;
 $document = new_page($sphere->get_page_title(),$sphere->get_script()->get_scriptname());
 //	add tab navigation
@@ -256,7 +256,7 @@ endif;
 $tds = $settings->add_table_data_settings();
 $tds->ins_colgroup_data_settings();
 $thead = $tds->addTHEAD();
-$title = gettext('Network Time Protocol Server');
+$title = ntpserver_t('Network Time Protocol Server');
 switch($page_mode):
 	case PAGE_MODE_VIEW:
 		$thead->c2_titleline($title);
@@ -266,16 +266,16 @@ switch($page_mode):
 		break;
 endswitch;
 $rows = $tds->addTBODY();
-$rows->c2_textinfo('running',gettext('Service Active'),$is_running_message);
+$rows->c2_textinfo('running',ntpserver_t('Service Active'),$is_running_message);
 //	which servers are asked, with the way to the page where those of XigmaNAS are written
 $used = match(true) {
-	$upstream === '' => gettext('None, see'),
-	$own === '' => sprintf(gettext('%s, from'),$upstream),
-	default => sprintf(gettext('%s, instead of those of'),$upstream)
+	$upstream === '' => ntpserver_t('None, see'),
+	$own === '' => sprintf(ntpserver_t('%s, from'),$upstream),
+	default => sprintf(ntpserver_t('%s, instead of those of'),$upstream)
 };
-$cell = $rows->addTR()->insTDwC('celltag',gettext('Time Servers in use'))->addTDwC('celldata');
+$cell = $rows->addTR()->insTDwC('celltag',ntpserver_t('Time Servers in use'))->addTDwC('celldata');
 $cell->addElement('span',['id' => 'upstream'],$used . ' ');
-$cell->addElement('a',['href' => 'system.php'],gettext('System > General'));
+$cell->addElement('a',['href' => 'system.php'],ntpserver_t('System > General'));
 $rows->
 	c2($cop->get_timeservers(),$sphere,false,$is_readonly)->
 	c2($cop->get_localclock(),$sphere,false,$is_readonly)->
@@ -284,10 +284,10 @@ $rows->
 //	where the extension comes from
 $repository = 'https://github.com/rucko24/xigmanas-ntp-server-extension';
 $remark = $settings->add_area_remarks();
-$remark->addDIV(['id' => 'remark_note'])->addElement('strong',['class' => 'red'],gettext('Note') . ':');
-$remark->addDIV([],gettext('For general information visit the following link(s):'));
+$remark->addDIV(['id' => 'remark_note'])->addElement('strong',['class' => 'red'],ntpserver_t('Note') . ':');
+$remark->addDIV([],ntpserver_t('For general information visit the following link(s):'));
 $remark->addDIV(['id' => 'enumeration'])->addElement('ul')->addElement('li')->
-	addElement('a',['href' => $repository,'target' => '_blank','rel' => 'noopener noreferrer'],gettext('NTP Server extension on GitHub: source code, releases and problems.'));
+	addElement('a',['href' => $repository,'target' => '_blank','rel' => 'noopener noreferrer'],ntpserver_t('NTP Server extension on GitHub: source code, releases and problems.'));
 //	add buttons
 $buttons = $document->add_area_buttons();
 switch($page_mode):
@@ -314,17 +314,17 @@ $rows = $information->
 		push()->
 		ins_colgroup_data_settings()->
 		addTHEAD()->
-			c2_titleline(gettext('NTP Server Status'))->
+			c2_titleline(ntpserver_t('NTP Server Status'))->
 		pop()->
 		addTBODY();
 $rows->
 	addTR()->
-		insTDwC('celltag',gettext('State'))->
+		insTDwC('celltag',ntpserver_t('State'))->
 		addTDwC('celldata')->
 			addElement('span',['id' => 'ntpserver_summary','style' => 'font-weight: bold; color: ' . ($summary['ok'] ? '#007000' : '#c00000')],htmlspecialchars($summary['text'],ENT_NOQUOTES));
 $rows->
 	addTR()->
-		insTDwC('celltag',gettext('Information'))->
+		insTDwC('celltag',ntpserver_t('Information'))->
 		addTDwC('celldata')->
 			addElement('pre',['class' => 'cmdoutput'])->
 				addElement('span',['id' => 'area_refresh'],htmlspecialchars($text,ENT_NOQUOTES));
@@ -335,17 +335,17 @@ $content->
 			push()->
 			ins_colgroup_data_settings()->
 			addTHEAD()->
-				c2_titleline(gettext('Messages of ntpd in the system log'))->
+				c2_titleline(ntpserver_t('Messages of ntpd in the system log'))->
 			pop()->
 			addTBODY()->
 				addTR()->
-					insTDwC('celltag',gettext('Log'))->
+					insTDwC('celltag',ntpserver_t('Log'))->
 					addTDwC('celldata')->
 						addElement('pre',['class' => 'cmdoutput','id' => 'ntpserver_log_box'])->
 							addElement('span',['id' => 'ntpserver_log'],htmlspecialchars(ntpserver_log_text(),ENT_NOQUOTES));
 //	the tab "Maintenance" is written as text, it takes the place of this element
 $content->addDIV(['id' => 'ntpserver_maintenance']);
-$body->add_js_document_ready(<<<'EOJ'
+$body->add_js_document_ready('var backToTopText = ' . json_encode(ntpserver_t('Back to top'),JSON_HEX_TAG) . ";\n" . <<<'EOJ'
 	var gui = new GUI;
 	gui.recall(5000,5000,'ntpserver_gui.php',null,function(data) {
 		$('#area_refresh').text(data.area_refresh);
@@ -356,7 +356,7 @@ $body->add_js_document_ready(<<<'EOJ'
 	});
 //	back to the first line of the log, as in the Bastille extension
 	var backToTop = $('<button type="button" id="back-to-top"><svg class="back-to-top-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>')
-		.attr({ title: 'Back to top', 'aria-label': 'Back to top' })
+		.attr({ title: backToTopText, 'aria-label': backToTopText })
 		.appendTo('body');
 	var box = $('#ntpserver_log_box');
 	var arrow = function() {

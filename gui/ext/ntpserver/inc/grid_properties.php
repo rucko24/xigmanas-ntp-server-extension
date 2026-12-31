@@ -34,6 +34,8 @@
 
 namespace ntpserver;
 
+require_once __DIR__ . '/translate.php';
+
 use common\properties as myp;
 
 class grid_properties extends myp\container {
@@ -42,7 +44,7 @@ class grid_properties extends myp\container {
 		$property = $this->x_allow = new myp\property_text($this);
 		$property->
 			set_name('allow')->
-			set_title(gettext('Allowed Networks'));
+			set_title(ntpserver_t('Allowed Networks'));
 		return $property;
 	}
 	final public function get_allow(): myp\property_text {
@@ -69,7 +71,7 @@ class grid_properties extends myp\container {
 		$property = $this->x_timeservers = new myp\property_text($this);
 		$property->
 			set_name('timeservers')->
-			set_title(gettext('Time Servers'));
+			set_title(ntpserver_t('Time Servers'));
 		return $property;
 	}
 	final public function get_timeservers(): myp\property_text {
@@ -80,7 +82,7 @@ class grid_properties extends myp\container {
 		$property = $this->x_localclock = new myp\property_bool($this);
 		$property->
 			set_name('localclock')->
-			set_title(gettext('Local Clock'));
+			set_title(ntpserver_t('Local Clock'));
 		return $property;
 	}
 	final public function get_localclock(): myp\property_bool {
