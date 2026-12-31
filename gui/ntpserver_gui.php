@@ -50,6 +50,8 @@ if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['maintenance'])):
 endif;
 if(is_ajax()):
 	$status['area_refresh'] = ntpserver_info_text($folder);
+	$status['summary'] = ntpserver_summary($status['area_refresh'],!empty($config['ntpd']['localclock']));
+	$status['log'] = ntpserver_log_text();
 	render_ajax($status);
 endif;
 //	starts, restarts or stops the server as the settings say
@@ -283,26 +285,51 @@ switch($page_mode):
 		break;
 endswitch;
 //	the tab "Information"
+$text = ntpserver_info_text($folder);
+$summary = ntpserver_summary($text,!empty($config['ntpd']['localclock']));
 $information = $content->addDIV(['data-ntpserver-tab' => 'information','hidden' => 'hidden']);
-$information->
+$rows = $information->
 	add_table_data_settings()->
 		push()->
 		ins_colgroup_data_settings()->
 		addTHEAD()->
 			c2_titleline(gettext('NTP Server Status'))->
 		pop()->
-		addTBODY()->
-			addTR()->
-				insTDwC('celltag',gettext('Information'))->
-				addTDwC('celldata')->
-					addElement('pre',['class' => 'cmdoutput'])->
-						addElement('span',['id' => 'area_refresh'],htmlspecialchars(ntpserver_info_text($folder),ENT_NOQUOTES));
+		addTBODY();
+$rows->
+	addTR()->
+		insTDwC('celltag',gettext('State'))->
+		addTDwC('celldata')->
+			addElement('span',['id' => 'ntpserver_summary','style' => 'font-weight: bold; color: ' . ($summary['ok'] ? '#007000' : '#c00000')],htmlspecialchars($summary['text'],ENT_NOQUOTES));
+$rows->
+	addTR()->
+		insTDwC('celltag',gettext('Information'))->
+		addTDwC('celldata')->
+			addElement('pre',['class' => 'cmdoutput'])->
+				addElement('span',['id' => 'area_refresh'],htmlspecialchars($text,ENT_NOQUOTES));
+//	the tab "Log"
+$content->
+	addDIV(['data-ntpserver-tab' => 'log','hidden' => 'hidden'])->
+		add_table_data_settings()->
+			push()->
+			ins_colgroup_data_settings()->
+			addTHEAD()->
+				c2_titleline(gettext('Messages of ntpd in the system log'))->
+			pop()->
+			addTBODY()->
+				addTR()->
+					insTDwC('celltag',gettext('Log'))->
+					addTDwC('celldata')->
+						addElement('pre',['class' => 'cmdoutput'])->
+							addElement('span',['id' => 'ntpserver_log'],htmlspecialchars(ntpserver_log_text(),ENT_NOQUOTES));
 //	the tab "Maintenance" is written as text, it takes the place of this element
 $content->addDIV(['id' => 'ntpserver_maintenance']);
 $body->add_js_document_ready(<<<'EOJ'
 	var gui = new GUI;
 	gui.recall(5000,5000,'ntpserver_gui.php',null,function(data) {
 		$('#area_refresh').text(data.area_refresh);
+		$('#ntpserver_summary').text(data.summary.text).css('color',data.summary.ok ? '#007000' : '#c00000');
+		$('#ntpserver_log').text(data.log);
 	});
 	var show = function(name) {
 		if($('div[data-ntpserver-tab="' + name + '"]').length === 0) {

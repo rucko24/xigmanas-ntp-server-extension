@@ -4,6 +4,8 @@
 
 use common\session;
 
+require_once __DIR__ . '/status.php';
+
 //	answers a button of the maintenance tab and ends, auth.inc has checked the request
 function ntpserver_maintenance_post(string $folder): void {
 	$script = $folder . '/ntpserver-init';
@@ -47,21 +49,6 @@ echo json_encode($reply,JSON_INVALID_UTF8_SUBSTITUTE);
 exit;
 }
 
-function ntpserver_info_text(string $folder): string {
-	global $config;
-
-	if(empty($config['ntpd']['enable'])):
-		return gettext('NTP server is disabled.');
-	endif;
-	if(mwexec('/bin/sh ' . escapeshellarg($folder . '/ntpserver-rc') . ' onestatus') !== 0):
-		return gettext('NTP server is enabled but it is not running.');
-	endif;
-//	peers of the daemon, the one marked with * sets the clock
-	$output = [];
-	exec('/usr/bin/ntpq -p 2>&1',$output);
-	$updated = sprintf('%s: %s',gettext('Updated'),date('H:i:s'));
-	return $updated . "\n\n" . implode("\n",$output);
-}
 //	HTML and script of the tab "Maintenance"
 function ntpserver_maintenance_tab(string $folder): string {
 	$h = fn(string $text) : string => htmlspecialchars($text,ENT_QUOTES);

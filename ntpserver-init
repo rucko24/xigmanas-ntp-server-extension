@@ -197,7 +197,7 @@ delete_folder() {
 	for _entry in "${DIR}"/* "${DIR}"/.[!.]*; do
 		[ -e "${_entry}" ] || continue
 		case "${_entry##*/}" in
-			.git|.github|.gitignore|.idea|*.iml|CHANGELOG|LICENSE|README.md|version|postinit.php|ntpserver-init|ntpserver-rc|gui) ;;
+			.git|.github|.gitignore|.idea|*.iml|CHANGELOG|LICENSE|README.md|version|postinit.php|ntpserver-init|ntpserver-rc|gui|tests) ;;
 			*)
 				echo "ntpserver-init: ${DIR} has other files (${_entry##*/}), it was not deleted" >&2
 				logger -t ntpserver "${DIR} has other files, it was not deleted"

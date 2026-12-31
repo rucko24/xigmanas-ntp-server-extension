@@ -14,6 +14,14 @@ df /mnt/MYPOOL | grep -q ' /mnt/MYPOOL$' && mkdir -p /mnt/MYPOOL/extensions/ntps
 Then open **Extensions > NTP Server**, press **Enable**. The tab **Information** shows the time
 sources. After changing the time servers in System > General press **Restart**.
 
+## Tests
+
+```sh
+cd tests && composer install && ./vendor/bin/pest --test-directory=. -c phpunit.xml
+```
+
+The test of the form field needs the sources of XigmaNAS: `XIGMANAS_SRC=/path/to/xigmanas`.
+
 ## Update
 
 The tab **Maintenance** tells if there is a newer release and installs it with **Update**.
