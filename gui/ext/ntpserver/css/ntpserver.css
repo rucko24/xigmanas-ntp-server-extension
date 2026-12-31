@@ -1,8 +1,8 @@
 /* The log scrolls on its own, the tabs stay where they are */
 #ntpserver_log_box {
 	box-sizing: border-box;
-	/* the window without the header, the title, the tabs and the footer */
-	height: calc(100vh - 155px);
+	/* the window without header, title, tabs and footer. The script of the page sets the exact height */
+	height: var(--ntpserver-log-height, calc(100vh - 155px));
 	min-height: 15rem;
 	margin: 0;
 	overflow: auto;

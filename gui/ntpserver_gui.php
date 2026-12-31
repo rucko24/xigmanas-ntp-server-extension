@@ -342,6 +342,24 @@ $body->add_js_document_ready(<<<'EOJ'
 		backToTop.toggleClass('visible',box.is(':visible') && box.scrollTop() > 300);
 	};
 	box.on('scroll',arrow);
+//	what surrounds the log is not the same in every browser: measure it, so that only the log scrolls
+	var fit = function() {
+		if(!box.is(':visible')) {
+			return;
+		}
+		var pre = box[0], frame = box.closest('#area_data_frame')[0], position = pre.scrollTop;
+		frame.scrollTop = 0;
+//		first too tall, then what is after it can be told from the empty space
+		pre.style.setProperty('--ntpserver-log-height',frame.clientHeight + 'px');
+		var above = pre.getBoundingClientRect().top - frame.getBoundingClientRect().top;
+		var after = frame.scrollHeight - above - pre.offsetHeight;
+		pre.style.setProperty('--ntpserver-log-height',Math.floor(frame.clientHeight - above - after) - 1 + 'px');
+		pre.scrollTop = position;
+	};
+//	the window changes its size, and so does the frame when something else takes room
+	if(window.ResizeObserver && box.length) {
+		new ResizeObserver(fit).observe(box.closest('#area_data_frame')[0]);
+	}
 	backToTop.on('click',function() {
 		box[0].scrollTo({ top: 0, behavior: 'smooth' });
 	});
@@ -358,6 +376,7 @@ $body->add_js_document_ready(<<<'EOJ'
 			var mine = $(this).attr('href') === '#' + name;
 			$(this).parent().toggleClass('tabact',mine).toggleClass('tabinact',!mine);
 		});
+		fit();
 		arrow();
 	};
 	$('#tabnav a').on('click',function(event) {
