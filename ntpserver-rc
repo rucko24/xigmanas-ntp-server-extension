@@ -97,15 +97,17 @@ ntpd_mkconf()
 	{
 		echo "# This file is generated, do not edit."
 
-		# Upstream time servers of System > General.
-		if configxml_isset //system/ntp/enable; then
-			for _server in $( configxml_get "//system/ntp/timeservers" ); do
-				case ${_server} in
-					*pool.ntp.org)	echo "pool ${_server} iburst";;
-					*)		echo "server ${_server} iburst";;
-				esac
-			done
+		# Upstream time servers: those of the extension, without them those of System > General.
+		_servers=$( configxml_get "//ntpd/timeservers" )
+		if [ -z "${_servers}" ] && configxml_isset //system/ntp/enable; then
+			_servers=$( configxml_get "//system/ntp/timeservers" )
 		fi
+		for _server in ${_servers}; do
+			case ${_server} in
+				*pool.ntp.org)	echo "pool ${_server} iburst";;
+				*)		echo "server ${_server} iburst";;
+			esac
+		done
 
 		# Keep serving the system clock when no upstream server can be reached.
 		if configxml_isset //ntpd/localclock; then

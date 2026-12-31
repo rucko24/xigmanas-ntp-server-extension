@@ -46,3 +46,11 @@ it('keeps only the messages of ntpd of the system log',function() {
 	expect(ntpserver_log_filter($lines))->toBe(['Dec 30 19:16:27  ntpd exiting on signal 15 (Terminated)','Dec  1 08:00:00  leapsecond file expired'])
 		->and(ntpserver_log_filter($lines,1))->toBe(['Dec  1 08:00:00  leapsecond file expired']);
 });
+
+it('reads the system log where rc.conf puts the logs',function() {
+	$GLOBALS['ntp_rc'] = [];
+	expect(ntpserver_log_file())->toBe('/var/log/system.log');
+	$GLOBALS['ntp_rc'] = ['clog_logdir' => '/mnt/pool/logs/'];
+	expect(ntpserver_log_file())->toBe('/mnt/pool/logs/system.log');
+	$GLOBALS['ntp_rc'] = [];
+});

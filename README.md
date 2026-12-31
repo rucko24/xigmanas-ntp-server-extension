@@ -5,8 +5,9 @@
 
 # NTP Server for XigmaNAS
 
-Extension which lets other hosts take their time from the NAS (feature request #53). The time
-servers are those of System > General.
+Extension which lets other hosts take their time from the NAS (feature request #53). Its time
+servers are its own, or those of System > General while the field is empty. With its own servers, NTP
+in System > General can stay disabled, and with it the scheduled ntpdate job.
 
 ## Install
 
@@ -17,7 +18,9 @@ df /mnt/MYPOOL | grep -q ' /mnt/MYPOOL$' && mkdir -p /mnt/MYPOOL/extensions/ntps
 ```
 
 Then open **Extensions > NTP Server**, press **Enable**. The tab **Information** shows the time
-sources. After changing the time servers in System > General press **Restart**.
+sources. The time servers are set with **Edit**, in **Time Servers**. After
+changing those of System > General instead press **Restart**. The tab **Log** follows `clog_logdir`
+when the logs were moved.
 
 ## Tests
 

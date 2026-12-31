@@ -70,9 +70,13 @@ $cops = [
 	$cop->get_allow(),
 	$cop->get_auxparam(),
 	$cop->get_enable(),
-	$cop->get_localclock()
+	$cop->get_localclock(),
+	$cop->get_timeservers()
 ];
-$upstream = isset($config['system']['ntp']['enable']) && !empty($config['system']['ntp']['enable']) ? trim($config['system']['ntp']['timeservers'] ?? '') : '';
+//	the time servers of the extension, without them those of System > General
+$general = isset($config['system']['ntp']['enable']) && !empty($config['system']['ntp']['enable']) ? trim($config['system']['ntp']['timeservers'] ?? '') : '';
+$own = trim($config['ntpd']['timeservers'] ?? '');
+$upstream = $own !== '' ? $own : $general;
 $pending_changes = updatenotify_exists($sphere->get_notifier());
 [$page_method,$page_action,$page_mode] = $rmo->validate();
 switch($page_method):
@@ -202,8 +206,8 @@ switch($page_action):
 				endif;
 			endif;
 		endforeach;
-		if($sphere->row['enable'] && ($upstream === '') && !$sphere->row['localclock']):
-			$input_errors[] = gtext('Enable NTP in System > General or serve the system clock, otherwise there is no time to serve.');
+		if($sphere->row['enable'] && (trim((string)$sphere->row['timeservers']) === '') && ($general === '') && !$sphere->row['localclock']):
+			$input_errors[] = gtext('Enter a time server or serve the system clock, otherwise there is no time to serve.');
 		endif;
 		if(empty($input_errors)):
 			foreach($cops as $cops_element):
@@ -263,7 +267,12 @@ switch($page_mode):
 endswitch;
 $tds->addTBODY()->
 	c2_textinfo('running',gettext('Service Active'),$is_running_message)->
-	c2_textinfo('upstream',gettext('Time Servers'),($upstream === '') ? gettext('None, see System > General') : $upstream)->
+	c2_textinfo('upstream',gettext('Time Servers in use'),match(true) {
+		$upstream === '' => gettext('None'),
+		$own === '' => sprintf(gettext('%s (from System > General)'),$upstream),
+		default => $upstream
+	})->
+	c2($cop->get_timeservers(),$sphere,false,$is_readonly)->
 	c2($cop->get_localclock(),$sphere,false,$is_readonly)->
 	c2($cop->get_allow(),$sphere,false,$is_readonly)->
 	c2($cop->get_auxparam(),$sphere,false,$is_readonly);

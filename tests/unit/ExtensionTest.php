@@ -33,3 +33,22 @@ it('accepts addresses and networks and nothing else',function() {
 		expect($allow->validate_value($value))->toBeNull();
 	endforeach;
 });
+
+it('accepts host names and addresses as time servers',function() {
+	$core = getenv('XIGMANAS_SRC');
+	if(!is_string($core) || !is_dir("$core/etc/inc/common/properties")):
+		$this->markTestSkipped('XIGMANAS_SRC has to point to the sources of XigmaNAS');
+	endif;
+	spl_autoload_register(function(string $class) use ($core) {
+		$file = "$core/etc/inc/" . str_replace('\\','/',$class) . '.php';
+		if(str_starts_with($class,'common\\') && is_file($file)) require_once $file;
+	});
+	require_once EXT . '/gui/ext/ntpserver/inc/grid_properties.php';
+	require_once EXT . '/gui/ext/ntpserver/inc/setting_properties.php';
+	$servers = (new ntpserver\setting_properties())->get_timeservers();
+	expect($servers->validate_value('  DE.pool.ntp.org   192.0.2.7 2001:db8::1 ntp1 '))->toBe('de.pool.ntp.org 192.0.2.7 2001:db8::1 ntp1')
+		->and($servers->validate_value(''))->toBe('');
+	foreach(['300.0.0.1','a.example.com,b.example.com','host;reboot','*.example.com','-x.example.com'] as $value):
+		expect($servers->validate_value($value))->toBeNull();
+	endforeach;
+});
