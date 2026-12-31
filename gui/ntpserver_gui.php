@@ -320,7 +320,7 @@ $content->
 				addTR()->
 					insTDwC('celltag',gettext('Log'))->
 					addTDwC('celldata')->
-						addElement('pre',['class' => 'cmdoutput'])->
+						addElement('pre',['class' => 'cmdoutput','id' => 'ntpserver_log_box'])->
 							addElement('span',['id' => 'ntpserver_log'],htmlspecialchars(ntpserver_log_text(),ENT_NOQUOTES));
 //	the tab "Maintenance" is written as text, it takes the place of this element
 $content->addDIV(['id' => 'ntpserver_maintenance']);
@@ -329,7 +329,21 @@ $body->add_js_document_ready(<<<'EOJ'
 	gui.recall(5000,5000,'ntpserver_gui.php',null,function(data) {
 		$('#area_refresh').text(data.area_refresh);
 		$('#ntpserver_summary').text(data.summary.text).css('color',data.summary.ok ? '#007000' : '#c00000');
-		$('#ntpserver_log').text(data.log);
+		if($('#ntpserver_log').text() !== data.log) {
+			$('#ntpserver_log').text(data.log);
+		}
+	});
+//	back to the first line of the log, as in the Bastille extension
+	var backToTop = $('<button type="button" id="back-to-top"><svg class="back-to-top-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>')
+		.attr({ title: 'Back to top', 'aria-label': 'Back to top' })
+		.appendTo('body');
+	var box = $('#ntpserver_log_box');
+	var arrow = function() {
+		backToTop.toggleClass('visible',box.is(':visible') && box.scrollTop() > 300);
+	};
+	box.on('scroll',arrow);
+	backToTop.on('click',function() {
+		box[0].scrollTo({ top: 0, behavior: 'smooth' });
 	});
 	var show = function(name) {
 		if($('div[data-ntpserver-tab="' + name + '"]').length === 0) {
@@ -344,6 +358,7 @@ $body->add_js_document_ready(<<<'EOJ'
 			var mine = $(this).attr('href') === '#' + name;
 			$(this).parent().toggleClass('tabact',mine).toggleClass('tabinact',!mine);
 		});
+		arrow();
 	};
 	$('#tabnav a').on('click',function(event) {
 		event.preventDefault();
@@ -357,4 +372,6 @@ EOJ
 );
 ob_start();
 $document->render();
-echo preg_replace_callback('#<div id="ntpserver_maintenance">\s*</div>#',fn() => ntpserver_maintenance_tab($folder),ob_get_clean(),1);
+$css = '/ext/ntpserver/css/ntpserver.css';
+$link = sprintf('<link href="%s?v=%d" rel="stylesheet" type="text/css">',$css,(int)@filemtime(__DIR__ . $css));
+echo preg_replace_callback('#<div id="ntpserver_maintenance">\s*</div>#',fn() => ntpserver_maintenance_tab($folder),str_replace('</head>',$link . '</head>',ob_get_clean()),1);
