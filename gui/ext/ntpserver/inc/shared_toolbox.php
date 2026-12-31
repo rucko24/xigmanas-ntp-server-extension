@@ -85,6 +85,7 @@ class shared_toolbox {
 				add_tabnav_upper()->
 					ins_tabnav_record('#global',gettext('Global Settings'),gettext('Global Settings'),true)->
 					ins_tabnav_record('#information',gettext('Information'),gettext('Information'),false)->
+					ins_tabnav_record('#log',gettext('Log'),gettext('Log'),false)->
 					ins_tabnav_record('#maintenance',gettext('Maintenance'),gettext('Maintenance'),false);
 		return $retval;
 	}
