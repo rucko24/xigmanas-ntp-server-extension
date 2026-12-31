@@ -267,6 +267,13 @@ $tds->addTBODY()->
 	c2($cop->get_localclock(),$sphere,false,$is_readonly)->
 	c2($cop->get_allow(),$sphere,false,$is_readonly)->
 	c2($cop->get_auxparam(),$sphere,false,$is_readonly);
+//	where the extension comes from
+$repository = 'https://github.com/rucko24/xigmanas-ntp-server-extension';
+$remark = $settings->add_area_remarks();
+$remark->addDIV(['id' => 'remark_note'])->addElement('strong',['class' => 'red'],gettext('Note') . ':');
+$remark->addDIV([],gettext('For general information visit the following link(s):'));
+$remark->addDIV(['id' => 'enumeration'])->addElement('ul')->addElement('li')->
+	addElement('a',['href' => $repository,'target' => '_blank','rel' => 'noopener noreferrer'],gettext('NTP Server extension on GitHub: source code, releases and problems.'));
 //	add buttons
 $buttons = $document->add_area_buttons();
 switch($page_mode):
