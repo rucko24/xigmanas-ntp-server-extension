@@ -18,7 +18,8 @@ die() { echo "ntpserver-init: $*" >&2; exit 1; }
 link_files() {
 	mkdir -p "${WWW}/ext"
 	ln -sfn "${DIR}/gui/ntpserver_gui.php" "${WWW}/ntpserver_gui.php"
-	ln -sfn "${DIR}/gui/ntpserver_info_gui.php" "${WWW}/ntpserver_info_gui.php"
+	# a page of its own up to 1.1.0
+	rm -f "${WWW}/ntpserver_info_gui.php"
 	ln -sfn "${DIR}/gui/ntpserver_maintenance_gui.php" "${WWW}/ntpserver_maintenance_gui.php"
 	ln -sfn "${DIR}/gui/ext/ntpserver" "${WWW}/ext/ntpserver"
 	# ntpd owns the NTP port and keeps the clock by itself: ntpdate has nothing to do while it runs
@@ -34,7 +35,7 @@ link_files() {
 }
 
 unlink_files() {
-	rm -f "${WWW}/ntpserver_gui.php" "${WWW}/ntpserver_info_gui.php" "${WWW}/ntpserver_maintenance_gui.php" "${WWW}/ext/ntpserver"
+	rm -f "${WWW}/ntpserver_gui.php" "${WWW}/ntpserver_maintenance_gui.php" "${WWW}/ext/ntpserver"
 	if grep -q '^# NTP Server extension' "${NTPDATE}" 2>/dev/null; then
 		rm -f "${NTPDATE}"
 	fi
