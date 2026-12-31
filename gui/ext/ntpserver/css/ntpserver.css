@@ -1,6 +1,8 @@
 /* The log scrolls on its own, the tabs stay where they are */
 #ntpserver_log_box {
-	max-height: calc(100vh - 20rem);
+	box-sizing: border-box;
+	/* the window without the header, the title, the tabs and the footer */
+	height: calc(100vh - 155px);
 	min-height: 15rem;
 	margin: 0;
 	overflow: auto;
