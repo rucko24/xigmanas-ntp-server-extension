@@ -78,7 +78,8 @@ class setting_properties extends grid_properties {
 		return $property;
 	}
 	public function init_timeservers(): myp\property_text {
-		$description = gettext('Servers or pools this server takes the time from, separated by a space. Leave empty to use those of System > General.');
+		$description = gettext('Servers or pools this server takes the time from, separated by a space. Leave empty to use those of System > General.') . ' ' .
+			gettext('Examples:') . ' pool.ntp.org, europe.pool.ntp.org, time.cloudflare.com.';
 		$placeholder = gettext('pool.ntp.org time.cloudflare.com');
 		$property = parent::init_timeservers();
 		$property->
