@@ -1,3 +1,7 @@
+[![release](https://github.com/rucko24/xigmanas-ntp-server-extension/actions/workflows/release.yml/badge.svg)](https://github.com/rucko24/xigmanas-ntp-server-extension/actions/workflows/release.yml)
+
+---
+
 # NTP Server for XigmaNAS
 
 Extension which lets other hosts take their time from the NAS (feature request #53). The time
