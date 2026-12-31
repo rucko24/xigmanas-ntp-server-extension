@@ -1,4 +1,5 @@
 [![release](https://img.shields.io/github/v/release/rucko24/xigmanas-ntp-server-extension)](https://github.com/rucko24/xigmanas-ntp-server-extension/releases/latest)
+[![ci](https://github.com/rucko24/xigmanas-ntp-server-extension/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rucko24/xigmanas-ntp-server-extension/actions/workflows/ci.yml)
 
 ---
 
