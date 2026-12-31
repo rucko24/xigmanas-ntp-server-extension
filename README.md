@@ -5,10 +5,10 @@ servers are those of System > General.
 
 ## Install
 
-Copy this folder to a dataset, for example `/mnt/pool1/extensions/ntpserver`, and run as root:
+Run as root, replacing `MYPOOL` with the name of your pool:
 
 ```sh
-sh /mnt/pool1/extensions/ntpserver/ntpserver-init install
+df /mnt/MYPOOL | grep -q ' /mnt/MYPOOL$' && mkdir -p /mnt/MYPOOL/extensions/ntpserver && cd /mnt/MYPOOL/extensions/ntpserver && fetch -qo - https://github.com/rucko24/xigmanas-ntp-server-extension/archive/refs/heads/main.tar.gz | tar -xzf - --strip-components 1 && ./ntpserver-init install || echo "Not installed: check that /mnt/MYPOOL is a pool, and the errors above."
 ```
 
 Then open **Extensions > NTP Server**, press **Enable**. The tab **Information** shows the time
@@ -17,5 +17,5 @@ sources. After changing the time servers in System > General press **Restart**.
 ## Remove
 
 ```sh
-sh /mnt/pool1/extensions/ntpserver/ntpserver-init remove
+sh /mnt/MYPOOL/extensions/ntpserver/ntpserver-init remove
 ```
