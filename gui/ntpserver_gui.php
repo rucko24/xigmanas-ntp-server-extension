@@ -265,13 +265,18 @@ switch($page_mode):
 		$thead->c2($cop->get_enable(),$sphere,false,$is_readonly,$title);
 		break;
 endswitch;
-$tds->addTBODY()->
-	c2_textinfo('running',gettext('Service Active'),$is_running_message)->
-	c2_textinfo('upstream',gettext('Time Servers in use'),match(true) {
-		$upstream === '' => gettext('None'),
-		$own === '' => sprintf(gettext('%s (from System > General)'),$upstream),
-		default => $upstream
-	})->
+$rows = $tds->addTBODY();
+$rows->c2_textinfo('running',gettext('Service Active'),$is_running_message);
+//	which servers are asked, with the way to the page where those of XigmaNAS are written
+$used = match(true) {
+	$upstream === '' => gettext('None, see'),
+	$own === '' => sprintf(gettext('%s, from'),$upstream),
+	default => sprintf(gettext('%s, instead of those of'),$upstream)
+};
+$cell = $rows->addTR()->insTDwC('celltag',gettext('Time Servers in use'))->addTDwC('celldata');
+$cell->addElement('span',['id' => 'upstream'],$used . ' ');
+$cell->addElement('a',['href' => 'system.php'],gettext('System > General'));
+$rows->
 	c2($cop->get_timeservers(),$sphere,false,$is_readonly)->
 	c2($cop->get_localclock(),$sphere,false,$is_readonly)->
 	c2($cop->get_allow(),$sphere,false,$is_readonly)->
