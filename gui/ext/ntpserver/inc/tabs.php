@@ -58,14 +58,14 @@ function ntpserver_maintenance_tab(string $folder): string {
 	$h = fn(string $text) : string => htmlspecialchars($text,ENT_QUOTES);
 	$running = mwexec('/bin/sh ' . escapeshellarg($folder . '/ntpserver-rc') . ' onestatus') === 0;
 	$texts = [
-		'checking' => gettext('Checking...'),
-		'unknown' => gettext('%s, could not ask GitHub for the newest one'),
-		'current' => gettext('%s, up to date'),
-		'newer' => gettext('%s, version %s is available: use Update'),
-		'starting' => gettext('Starting...'),
-		'silent' => gettext('No answer from the server, load the page again.'),
-		'confirm' => gettext('Uninstall NTP Server?'),
-		'removing' => gettext('NTP Server is being removed. In a few seconds the start page opens.')
+		'checking' => ntpserver_t('Checking...'),
+		'unknown' => ntpserver_t('%s, could not ask GitHub for the newest one'),
+		'current' => ntpserver_t('%s, up to date'),
+		'newer' => ntpserver_t('%s, version %s is available: use Update'),
+		'starting' => ntpserver_t('Starting...'),
+		'silent' => ntpserver_t('No answer from the server, load the page again.'),
+		'confirm' => ntpserver_t('Uninstall NTP Server?'),
+		'removing' => ntpserver_t('NTP Server is being removed. In a few seconds the start page opens.')
 	];
 //	ntpd comes with XigmaNAS, it says "ntpd 4.2.8p18-a (1)"
 	$ntpd = preg_match('/^ntpd (\S+)/',(string)exec('/usr/sbin/ntpd --version 2>&1'),$match) ? $match[1] : '-';
@@ -74,22 +74,22 @@ function ntpserver_maintenance_tab(string $folder): string {
 <div data-ntpserver-tab="maintenance" hidden="hidden">
 		<table role="presentation" class="area_data_settings">
 			<colgroup><col class="area_data_settings_col_tag"><col class="area_data_settings_col_data"></colgroup>
-			<thead><?php html_titleline2(gettext('NTP Server'),2);?></thead>
+			<thead><?php html_titleline2(ntpserver_t('NTP Server'),2);?></thead>
 			<tbody>
-				<tr><td class="celltag"><?=$h(gettext('Version'));?></td><td class="celldata" id="ntpserver_version"><?=$h($texts['checking']);?></td></tr>
-				<tr><td class="celltag">ntpd</td><td class="celldata"><?=$h($ntpd === '-' ? '-' : sprintf(gettext('%s, part of XigmaNAS'),$ntpd));?></td></tr>
-				<tr><td class="celltag"><?=$h(gettext('Folder'));?></td><td class="celldata"><?=$h($folder);?></td></tr>
-				<tr><td class="celltag"><?=$h(gettext('Service Active'));?></td><td class="celldata"><?=$h($running ? gettext('Yes') : gettext('No'));?></td></tr>
-				<tr><td class="celltag"></td><td class="celldata"><button type="submit" class="formbtn" data-ntpserver-action="refresh"><?=$h(gettext('Refresh'));?></button></td></tr>
+				<tr><td class="celltag"><?=$h(ntpserver_t('Version'));?></td><td class="celldata" id="ntpserver_version"><?=$h($texts['checking']);?></td></tr>
+				<tr><td class="celltag">ntpd</td><td class="celldata"><?=$h($ntpd === '-' ? '-' : sprintf(ntpserver_t('%s, part of XigmaNAS'),$ntpd));?></td></tr>
+				<tr><td class="celltag"><?=$h(ntpserver_t('Folder'));?></td><td class="celldata"><?=$h($folder);?></td></tr>
+				<tr><td class="celltag"><?=$h(ntpserver_t('Service Active'));?></td><td class="celldata"><?=$h($running ? ntpserver_t('Yes') : ntpserver_t('No'));?></td></tr>
+				<tr><td class="celltag"></td><td class="celldata"><button type="submit" class="formbtn" data-ntpserver-action="refresh"><?=$h(ntpserver_t('Refresh'));?></button></td></tr>
 				<?php html_separator();?>
 			</tbody>
 		</table>
 		<table role="presentation" class="area_data_settings">
 			<colgroup><col class="area_data_settings_col_tag"><col class="area_data_settings_col_data"></colgroup>
-			<thead><?php html_titleline2(gettext('Update'),2);?></thead>
+			<thead><?php html_titleline2(ntpserver_t('Update'),2);?></thead>
 			<tbody>
-				<tr><td class="celltag"><?=$h(gettext('Update'));?></td><td class="celldata">
-					<?=$h(gettext('Gets the last release published on GitHub. An interrupted download goes on where it stopped. The settings are kept.'));?>
+				<tr><td class="celltag"><?=$h(ntpserver_t('Update'));?></td><td class="celldata">
+					<?=$h(ntpserver_t('Gets the last release published on GitHub. An interrupted download goes on where it stopped. The settings are kept.'));?>
 					<pre id="ntpserver_progress" hidden="hidden"></pre>
 				</td></tr>
 				<?php html_separator();?>
@@ -97,17 +97,17 @@ function ntpserver_maintenance_tab(string $folder): string {
 		</table>
 		<table role="presentation" class="area_data_settings">
 			<colgroup><col class="area_data_settings_col_tag"><col class="area_data_settings_col_data"></colgroup>
-			<thead><?php html_titleline2(gettext('Uninstall'),2);?></thead>
+			<thead><?php html_titleline2(ntpserver_t('Uninstall'),2);?></thead>
 			<tbody>
-				<tr><td class="celltag"><?=$h(gettext('Uninstall'));?></td><td class="celldata">
-					<?=$h(gettext('Stops the server, removes the menu and the start task. The settings are kept.'));?><br>
-					<label><input type="checkbox" name="delete_folder" value="yes"> <?=$h(gettext('Also delete the folder of the extension'));?></label>
+				<tr><td class="celltag"><?=$h(ntpserver_t('Uninstall'));?></td><td class="celldata">
+					<?=$h(ntpserver_t('Stops the server, removes the menu and the start task. The settings are kept.'));?><br>
+					<label><input type="checkbox" name="delete_folder" value="yes"> <?=$h(ntpserver_t('Also delete the folder of the extension'));?></label>
 				</td></tr>
 			</tbody>
 		</table>
 		<div id="submit">
-			<button type="submit" class="formbtn" data-ntpserver-action="upgrade"><?=$h(gettext('Update'));?></button>
-			<button type="submit" class="formbtn" data-ntpserver-action="uninstall"><?=$h(gettext('Uninstall'));?></button>
+			<button type="submit" class="formbtn" data-ntpserver-action="upgrade"><?=$h(ntpserver_t('Update'));?></button>
+			<button type="submit" class="formbtn" data-ntpserver-action="uninstall"><?=$h(ntpserver_t('Uninstall'));?></button>
 		</div>
 </div>
 <script>

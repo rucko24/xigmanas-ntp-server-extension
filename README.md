@@ -22,6 +22,11 @@ sources. The time servers are set with **Edit**, in **Time Servers**. After
 changing those of System > General instead press **Restart**. The tab **Log** follows `clog_logdir`
 when the logs were moved.
 
+## Languages
+
+The page is in English and Spanish, after the language of the WebGUI. The texts are in
+`gui/ext/ntpserver/locale`: after changing a `.po` file run `python3 tests/compile.py`.
+
 ## Tests
 
 ```sh

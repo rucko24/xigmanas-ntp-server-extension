@@ -1,0 +1,176 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Enter a time server or serve the system clock, otherwise there is no time to serve."
+msgstr "Escriba un servidor de hora o sirva el reloj del sistema, si no, no hay hora que servir."
+
+msgid "Network Time Protocol Server"
+msgstr "Servidor de hora (NTP)"
+
+msgid "Service Active"
+msgstr "Servicio activo"
+
+msgid "None, see"
+msgstr "Ninguno, vea"
+
+msgid "%s, from"
+msgstr "%s, de"
+
+msgid "%s, instead of those of"
+msgstr "%s, en lugar de los de"
+
+msgid "Time Servers in use"
+msgstr "Servidores de hora en uso"
+
+msgid "System > General"
+msgstr "Sistema > General"
+
+msgid "Note"
+msgstr "Nota"
+
+msgid "For general information visit the following link(s):"
+msgstr "Para más información visite el siguiente enlace:"
+
+msgid "NTP Server extension on GitHub: source code, releases and problems."
+msgstr "Extensión NTP Server en GitHub: código fuente, versiones y problemas."
+
+msgid "NTP Server Status"
+msgstr "Estado del servidor NTP"
+
+msgid "State"
+msgstr "Estado"
+
+msgid "Information"
+msgstr "Información"
+
+msgid "Messages of ntpd in the system log"
+msgstr "Mensajes de ntpd en el registro del sistema"
+
+msgid "Log"
+msgstr "Registro"
+
+msgid "NTP server is disabled."
+msgstr "El servidor NTP está deshabilitado."
+
+msgid "NTP server is enabled but it is not running."
+msgstr "El servidor NTP está habilitado pero no está en ejecución."
+
+msgid "Updated"
+msgstr "Actualizado"
+
+msgid "Synchronized with %s (stratum %s), offset %s ms"
+msgstr "Sincronizado con %s (estrato %s), desfase %s ms"
+
+msgid "Not synchronized with any time server yet. After a start it takes a few minutes."
+msgstr "Todavía no está sincronizado con ningún servidor de hora. Tras arrancar tarda unos minutos."
+
+msgid "Meanwhile the clients get the time of this host."
+msgstr "Mientras tanto los clientes reciben la hora de este equipo."
+
+msgid "The system log has no message of ntpd."
+msgstr "El registro del sistema no tiene mensajes de ntpd."
+
+msgid "Extensions"
+msgstr "Extensiones"
+
+msgid "NTP Server"
+msgstr "NTP Server"
+
+msgid "Global Settings"
+msgstr "Ajustes generales"
+
+msgid "Maintenance"
+msgstr "Mantenimiento"
+
+msgid "IP addresses or networks in CIDR notation which may ask this server for the time, separated by a space. Leave empty to answer every client."
+msgstr "Direcciones IP o redes en notación CIDR que pueden pedir la hora a este servidor, separadas por un espacio. Déjelo vacío para responder a todos los clientes."
+
+msgid "Enter IP addresses or networks in CIDR notation, separated by a space."
+msgstr "Escriba direcciones IP o redes en notación CIDR, separadas por un espacio."
+
+msgid "These parameters are appended to /var/etc/ntp.conf."
+msgstr "Estos parámetros se añaden al final de /var/etc/ntp.conf."
+
+msgid "Serve the system clock when no time server can be reached."
+msgstr "Servir el reloj del sistema cuando no se alcance ningún servidor de hora."
+
+msgid "Useful for networks without Internet access. The clients get the time of this host, right or wrong."
+msgstr "Útil en redes sin acceso a Internet. Los clientes reciben la hora de este equipo, sea correcta o no."
+
+msgid "Servers or pools this server takes the time from, separated by a space. Leave empty to use those of System > General."
+msgstr "Servidores o grupos de los que este servidor toma la hora, separados por un espacio. Déjelo vacío para usar los de Sistema > General."
+
+msgid "Examples:"
+msgstr "Ejemplos:"
+
+msgid "Enter host names or IP addresses, separated by a space."
+msgstr "Escriba nombres de equipo o direcciones IP, separados por un espacio."
+
+msgid "Checking..."
+msgstr "Comprobando..."
+
+msgid "%s, could not ask GitHub for the newest one"
+msgstr "%s, no se pudo preguntar a GitHub por la más nueva"
+
+msgid "%s, up to date"
+msgstr "%s, al día"
+
+msgid "%s, version %s is available: use Update"
+msgstr "%s, está disponible la versión %s: use Actualizar"
+
+msgid "Starting..."
+msgstr "Iniciando..."
+
+msgid "No answer from the server, load the page again."
+msgstr "El servidor no responde, vuelva a cargar la página."
+
+msgid "Uninstall NTP Server?"
+msgstr "¿Desinstalar NTP Server?"
+
+msgid "NTP Server is being removed. In a few seconds the start page opens."
+msgstr "Se está quitando NTP Server. En unos segundos se abre la página de inicio."
+
+msgid "Version"
+msgstr "Versión"
+
+msgid "%s, part of XigmaNAS"
+msgstr "%s, parte de XigmaNAS"
+
+msgid "Folder"
+msgstr "Carpeta"
+
+msgid "Refresh"
+msgstr "Refrescar"
+
+msgid "Update"
+msgstr "Actualizar"
+
+msgid "Gets the last release published on GitHub. An interrupted download goes on where it stopped. The settings are kept."
+msgstr "Descarga la última versión publicada en GitHub. Una descarga interrumpida continúa donde quedó. Los ajustes se conservan."
+
+msgid "Uninstall"
+msgstr "Desinstalar"
+
+msgid "Stops the server, removes the menu and the start task. The settings are kept."
+msgstr "Detiene el servidor y quita el menú y la tarea de arranque. Los ajustes se conservan."
+
+msgid "Also delete the folder of the extension"
+msgstr "Borrar también la carpeta de la extensión"
+
+msgid "Allowed Networks"
+msgstr "Redes permitidas"
+
+msgid "Time Servers"
+msgstr "Servidores de hora"
+
+msgid "Local Clock"
+msgstr "Reloj local"
+
+msgid "Back to top"
+msgstr "Volver arriba"
+
+msgid "Yes"
+msgstr "Sí"
+
+msgid "No"
+msgstr "No"

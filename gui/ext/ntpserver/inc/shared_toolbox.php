@@ -34,6 +34,8 @@
 
 namespace ntpserver;
 
+require_once __DIR__ . '/translate.php';
+
 use common\arr;
 use common\sphere as mys;
 use DOMDocument;
@@ -70,7 +72,7 @@ class shared_toolbox {
 			set_notifier(self::NOTIFICATION_NAME)->
 			set_notifier_processor(sprintf('%s::%s',self::class,self::NOTIFICATION_PROCESSOR))->
 			set_enadis(true)->
-			add_page_title(gettext('Extensions'),gettext('NTP Server'));
+			add_page_title(ntpserver_t('Extensions'),ntpserver_t('NTP Server'));
 		$sphere->grid = &arr::make_branch($config,'ntpd');
 	}
 /**
@@ -83,10 +85,10 @@ class shared_toolbox {
 		$document->
 			add_area_tabnav()->
 				add_tabnav_upper()->
-					ins_tabnav_record('#global',gettext('Global Settings'),gettext('Global Settings'),true)->
-					ins_tabnav_record('#information',gettext('Information'),gettext('Information'),false)->
-					ins_tabnav_record('#log',gettext('Log'),gettext('Log'),false)->
-					ins_tabnav_record('#maintenance',gettext('Maintenance'),gettext('Maintenance'),false);
+					ins_tabnav_record('#global',ntpserver_t('Global Settings'),ntpserver_t('Global Settings'),true)->
+					ins_tabnav_record('#information',ntpserver_t('Information'),ntpserver_t('Information'),false)->
+					ins_tabnav_record('#log',ntpserver_t('Log'),ntpserver_t('Log'),false)->
+					ins_tabnav_record('#maintenance',ntpserver_t('Maintenance'),ntpserver_t('Maintenance'),false);
 		return $retval;
 	}
 }
