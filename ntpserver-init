@@ -1,0 +1,88 @@
+#!/bin/sh
+#
+# NTP Server extension for XigmaNAS. Everything which has to survive a reboot stays in the
+# folder of this script, /usr/local is rebuilt by "boot" (embedded systems).
+#
+# ntpserver-init install | boot | apply | remove
+
+DIR=$(cd "$(dirname "$(realpath "$0")")" && pwd)
+WWW=/usr/local/www
+# read by /etc/rc.d/ntpdate
+NTPDATE=/etc/rc.conf.d/ntpdate
+
+die() { echo "ntpserver-init: $*" >&2; exit 1; }
+
+link_files() {
+	mkdir -p "${WWW}/ext"
+	ln -sfn "${DIR}/gui/ntpserver_gui.php" "${WWW}/ntpserver_gui.php"
+	ln -sfn "${DIR}/gui/ntpserver_info_gui.php" "${WWW}/ntpserver_info_gui.php"
+	ln -sfn "${DIR}/gui/ext/ntpserver" "${WWW}/ext/ntpserver"
+	# ntpd owns the NTP port and keeps the clock by itself: ntpdate has nothing to do while it runs
+	if [ ! -e "${NTPDATE}" ]; then
+		mkdir -p "${NTPDATE%/*}"
+		cat > "${NTPDATE}" <<- 'EOF'
+			# NTP Server extension
+			if /bin/pgrep -q -F /var/run/ntpd.pid ntpd 2>/dev/null; then
+				ntpdate_program=/usr/bin/true
+			fi
+		EOF
+	fi
+}
+
+unlink_files() {
+	rm -f "${WWW}/ntpserver_gui.php" "${WWW}/ntpserver_info_gui.php" "${WWW}/ext/ntpserver"
+	if grep -q '^# NTP Server extension' "${NTPDATE}" 2>/dev/null; then
+		rm -f "${NTPDATE}"
+	fi
+}
+
+service_do() {
+	/bin/sh "${DIR}/ntpserver-rc" "$1"
+}
+
+stop() {
+	if service_do onestatus > /dev/null 2>&1; then
+		service_do onestop
+	fi
+}
+
+# start, restart or stop as the settings say
+apply() {
+	. /etc/rc.subr
+	. /etc/configxml.subr
+	if configxml_isset //ntpd/enable; then
+		stop
+		service_do onestart
+	else
+		stop
+	fi
+}
+
+settings() {
+	env NTP_ACTION="$1" NTP_DIR="${DIR}" php-cgi -q "${DIR}/postinit.php" || die "the settings could not be saved"
+}
+
+case "$1" in
+	install)
+		case "${DIR}" in
+			*[!A-Za-z0-9_./-]*) die "the folder may only have letters, digits and . _ - in its name" ;;
+		esac
+		[ ! -e "${WWW}/services_ntpd.php" ] || die "this XigmaNAS has an NTP server of its own"
+		link_files
+		settings add
+		apply
+		echo "NTP Server $(cat "${DIR}/version") is installed. Open Extensions > NTP Server in the WebGUI."
+		if grep -q "<disableextensionmenu" /conf/config.xml; then
+			echo "The Extensions menu is hidden: enable it in System > Advanced."
+		fi
+		;;
+	boot) link_files; apply ;;
+	apply) apply ;;
+	remove)
+		stop
+		settings remove
+		unlink_files
+		echo "Removed. The folder ${DIR} and the settings are kept."
+		;;
+	*) die "usage: ntpserver-init install|boot|apply|remove" ;;
+esac
